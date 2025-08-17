@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Tasks</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+        .task-completed { opacity: 0.6; }
+        .task-completed .task-text { text-decoration: line-through; }
+        .drag-over { border: 2px dashed #0891b2; background-color: #ecfeff; }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-cyan-50 to-blue-100 min-h-screen">
+    <div class="flex min-h-screen">
+        <!-- Left Sidebar -->
+        <div class="w-64 bg-white shadow-xl p-4 border-r border-gray-200">
+            <div class="text-center mb-6">
+                <div class="w-16 h-16 bg-gradient-to-br from-cyan-400 to-teal-600 rounded-full mx-auto mb-3 flex items-center justify-center text-white text-xl font-bold overflow-hidden" id="profileAvatar">
+                    SC
+                </div>
+                <button onclick="document.getElementById('photoUpload').click()" class="text-xs text-cyan-600 hover:text-cyan-700 mb-2 px-3 py-1 border border-cyan-300 rounded-lg hover:bg-cyan-50 transition-colors">
+                    Change Profile
+                </button>
+                <input type="file" id="photoUpload" accept="image/*" class="hidden" onchange="handlePhotoUpload(event)">
+                <h3 class="text-lg font-semibold text-gray-800">Shanvi Charan</h3>
+                <p class="text-sm text-gray-600">Product Manager</p>
+                <p class="text-xs text-gray-500 mt-1">shanvi.charan@mail.com</p>
+                <button onclick="resetProfilePhoto()" class="text-xs text-cyan-600 hover:text-cyan-700 mt-1 underline">
+                    Reset to initials
+                </button>
+            </div>
+
+            <div class="space-y-4">
+                <div class="bg-cyan-50 rounded-lg p-3">
+                    <h4 class="font-semibold text-teal-800 mb-2 text-sm">Today's Progress</h4>
+                    <div class="space-y-2">
+                        <div class="flex justify-between text-xs">
+                            <span class="text-gray-600">Completed</span>
+                            <span class="font-medium text-cyan-600" id="sidebar-completed">0</span>
+                        </div>
+                        <div class="flex justify-between text-xs">
+                            <span class="text-gray-600">Remaining</span>
+                            <span class="font-medium text-blue-600" id="sidebar-remaining">0</span>
+                        </div>
+                        <div class="w-full bg-gray-200 rounded-full h-2 mt-2">
+                            <div id="progress-bar" class="bg-teal-600 h-2 rounded-full transition-all duration-300" style="width: 0%"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-gray-50 rounded-lg p-3">
+                    <h4 class="font-semibold text-gray-800 mb-2 text-sm">Quick Stats</h4>
+                    <div class="space-y-2">
+                        <div class="flex items-center gap-2">
+                            <div class="w-2 h-2 bg-red-500 rounded-full"></div>
+                            <span class="text-xs text-gray-600">High Priority</span>
+                            <span class="ml-auto text-xs font-medium" id="high-priority-count">0</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <div class="w-2 h-2 bg-cyan-500 rounded-full"></div>
+                            <span class="text-xs text-gray-600">Medium Priority</span>
+                            <span class="ml-auto text-xs font-medium" id="medium-priority-count">0</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <div class="w-2 h-2 bg-blue-500 rounded-full"></div>
+                            <span class="text-xs text-gray-600">Low Priority</span>
+                            <span class="ml-auto text-xs font-medium" id="low-priority-count">0</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-gray-50 rounded-lg p-3">
+                    <h4 class="font-semibold text-gray-800 mb-2 text-sm">Recent Activity</h4>
+                    <div class="space-y-1 text-xs text-gray-600">
+                        <div class="flex items-center gap-2">
+                            <div class="w-1.5 h-1.5 bg-cyan-500 rounded-full"></div>
+                            <span>Task completed</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <div class="w-1.5 h-1.5 bg-teal-500 rounded-full"></div>
+                            <span>New task added</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <div class="w-1.5 h-1.5 bg-blue-500 rounded-full"></div>
+                            <span>Task edited</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="flex-1 px-4 py-8 max-w-4xl mx-auto">
+        <!-- Header -->
+        <div class="text-center mb-8">
+            <h1 class="text-4xl font-bold text-gray-800 mb-2">My Tasks</h1>
+            <p class="text-gray-600">Stay organized and get things done</p>
+        </div>
+
+        <!-- Add Task Form -->
+        <div class="bg-white rounded-xl shadow-lg p-6 mb-8">
+            <h2 class="text-xl font-semibold text-gray-800 mb-4">Add New Task</h2>
+            <div class="space-y-4">
+                <input type="text" id="taskInput" placeholder="What needs to be done?" 
+                       class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-cyan-500 focus:border-transparent outline-none">
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Due Date</label>
+                        <input type="date" id="taskDate" 
+                               class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-cyan-500 focus:border-transparent outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Due Time</label>
+                        <input type="time" id="taskTime" 
+                               class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-cyan-500 focus:border-transparent outline-none">
+                    </div>
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Priority</label>
+                    <select id="taskPriority" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-cyan-500 focus:border-transparent outline-none">
+                        <option value="low">Low Priority</option>
+                        <option value="medium" selected>Medium Priority</option>
+                        <option value="high">High Priority</option>
+                    </select>
+                </div>
+                
+                <button onclick="addTask()" 
+                        class="w-full bg-teal-600 hover:bg-teal-700 text-white font-semibold py-3 px-6 rounded-lg transition duration-200 transform hover:scale-105">
+                    Add Task
+                </button>
+            </div>
+        </div>
+
+        <!-- Filter and Sort Controls -->
+        <div class="bg-white rounded-xl shadow-lg p-4 mb-6">
+            <div class="flex flex-wrap gap-4 items-center justify-between">
+                <div class="flex gap-2">
+                    <button onclick="filterTasks('all')" id="filter-all" 
+                            class="px-4 py-2 bg-teal-600 text-white rounded-lg font-medium">All</button>
+                    <button onclick="filterTasks('pending')" id="filter-pending" 
+                            class="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg font-medium hover:bg-gray-300">Pending</button>
+                    <button onclick="filterTasks('completed')" id="filter-completed" 
+                            class="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg font-medium hover:bg-gray-300">Completed</button>
+                </div>
+                <div class="flex gap-2">
+                    <select id="sortBy" onchange="sortTasks()" class="px-3 py-2 border border-gray-300 rounded-lg">
+                        <option value="created">Sort by Created</option>
+                        <option value="priority">Sort by Priority</option>
+                        <option value="date">Sort by Due Date</option>
+                        <option value="alphabetical">Sort A-Z</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <!-- Task Statistics -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+            <div class="bg-white rounded-lg shadow p-4 text-center">
+                <div class="text-2xl font-bold text-teal-600" id="totalTasks">0</div>
+                <div class="text-gray-600">Total Tasks</div>
+            </div>
+            <div class="bg-white rounded-lg shadow p-4 text-center">
+                <div class="text-2xl font-bold text-cyan-600" id="completedTasks">0</div>
+                <div class="text-gray-600">Completed</div>
+            </div>
+            <div class="bg-white rounded-lg shadow p-4 text-center">
+                <div class="text-2xl font-bold text-blue-600" id="pendingTasks">0</div>
+                <div class="text-gray-600">Pending</div>
+            </div>
+        </div>
+
+        <!-- Tasks List -->
+        <div class="bg-white rounded-xl shadow-lg p-6">
+            <h2 class="text-xl font-semibold text-gray-800 mb-4">Your Tasks</h2>
+            <div id="tasksList" class="space-y-3">
+                <!-- Tasks will be dynamically added here -->
+            </div>
+            <div id="emptyState" class="text-center py-12 text-gray-500">
+                <div class="text-6xl mb-4">📝</div>
+                <p class="text-lg">No tasks yet. Add your first task above!</p>
+            </div>
+        </div>
+        </div>
+
+
+    </div>
+
+    <script>
+        let tasks = JSON.parse(localStorage.getItem('tasks')) || [];
+        let currentFilter = 'all';
+        let editingTaskId = null;
+
+        function generateId() {
+            return Date.now().toString(36) + Math.random().toString(36).substr(2);
+        }
+
+        function saveTasks() {
+            localStorage.setItem('tasks', JSON.stringify(tasks));
+            updateStatistics();
+        }
+
+        function addTask() {
+            const taskInput = document.getElementById('taskInput');
+            const taskDate = document.getElementById('taskDate');
+            const taskTime = document.getElementById('taskTime');
+            const taskPriority = document.getElementById('taskPriority');
+
+            if (taskInput.value.trim() === '') {
+                alert('Please enter a task description');
+                return;
+            }
+
+            const task = {
+                id: generateId(),
+                text: taskInput.value.trim(),
+                completed: false,
+                date: taskDate.value,
+                time: taskTime.value,
+                priority: taskPriority.value,
+                created: new Date().toISOString()
+            };
+
+            tasks.unshift(task);
+            saveTasks();
+            renderTasks();
+
+            // Clear form
+            taskInput.value = '';
+            taskDate.value = '';
+            taskTime.value = '';
+            taskPriority.value = 'medium';
+            taskInput.focus();
+        }
+
+        function deleteTask(id) {
+            if (confirm('Are you sure you want to delete this task?')) {
+                tasks = tasks.filter(task => task.id !== id);
+                saveTasks();
+                renderTasks();
+            }
+        }
+
+        function toggleTask(id) {
+            const task = tasks.find(task => task.id === id);
+            if (task) {
+                task.completed = !task.completed;
+                saveTasks();
+                renderTasks();
+            }
+        }
+
+        function editTask(id) {
+            const task = tasks.find(task => task.id === id);
+            if (!task) return;
+
+            editingTaskId = id;
+            const taskElement = document.querySelector(`[data-task-id="${id}"]`);
+            const taskTextElement = taskElement.querySelector('.task-text');
+            
+            const input = document.createElement('input');
+            input.type = 'text';
+            input.value = task.text;
+            input.className = 'flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-cyan-500 focus:border-transparent outline-none';
+            
+            input.addEventListener('blur', () => saveEdit(id, input.value));
+            input.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    saveEdit(id, input.value);
+                }
+                if (e.key === 'Escape') {
+                    renderTasks();
+                }
+            });
+
+            taskTextElement.replaceWith(input);
+            input.focus();
+            input.select();
+        }
+
+        function saveEdit(id, newText) {
+            if (newText.trim() === '') {
+                renderTasks();
+                return;
+            }
+
+            const task = tasks.find(task => task.id === id);
+            if (task) {
+                task.text = newText.trim();
+                saveTasks();
+                renderTasks();
+            }
+            editingTaskId = null;
+        }
+
+        function getPriorityColor(priority) {
+            switch (priority) {
+                case 'high': return 'bg-red-100 text-red-800 border-red-200 border-l-4 border-l-red-500';
+                case 'medium': return 'bg-cyan-100 text-cyan-800 border-cyan-200 border-l-4 border-l-cyan-500';
+                case 'low': return 'bg-blue-100 text-blue-800 border-blue-200 border-l-4 border-l-blue-500';
+                default: return 'bg-gray-100 text-gray-800 border-gray-200';
+            }
+        }
+
+        function formatDateTime(date, time) {
+            if (!date && !time) return '';
+            
+            let result = '';
+            if (date) {
+                const dateObj = new Date(date);
+                result += dateObj.toLocaleDateString();
+            }
+            if (time) {
+                result += (result ? ' at ' : '') + time;
+            }
+            return result;
+        }
+
+        function isOverdue(date, time) {
+            if (!date) return false;
+            
+            const now = new Date();
+            const dueDate = new Date(date);
+            
+            if (time) {
+                const [hours, minutes] = time.split(':');
+                dueDate.setHours(parseInt(hours), parseInt(minutes));
+            } else {
+                dueDate.setHours(23, 59, 59);
+            }
+            
+            return now > dueDate;
+        }
+
+        function renderTasks() {
+            const tasksList = document.getElementById('tasksList');
+            const emptyState = document.getElementById('emptyState');
+            
+            let filteredTasks = tasks;
+            
+            // Apply filter
+            if (currentFilter === 'completed') {
+                filteredTasks = tasks.filter(task => task.completed);
+            } else if (currentFilter === 'pending') {
+                filteredTasks = tasks.filter(task => !task.completed);
+            }
+
+            if (filteredTasks.length === 0) {
+                tasksList.style.display = 'none';
+                emptyState.style.display = 'block';
+                return;
+            }
+
+            tasksList.style.display = 'block';
+            emptyState.style.display = 'none';
+
+            tasksList.innerHTML = filteredTasks.map(task => {
+                const isTaskOverdue = !task.completed && isOverdue(task.date, task.time);
+                const dateTimeStr = formatDateTime(task.date, task.time);
+                
+                return `
+                    <div data-task-id="${task.id}" 
+                         class="task-item p-4 border border-gray-200 rounded-lg hover:shadow-md transition-all duration-200 ${task.completed ? 'task-completed' : ''} ${isTaskOverdue ? 'border-red-300 bg-red-50' : 'bg-gray-50'}"
+                         draggable="true">
+                        <div class="flex items-center gap-3">
+                            <input type="checkbox" ${task.completed ? 'checked' : ''} 
+                                   onchange="toggleTask('${task.id}')"
+                                   class="w-5 h-5 text-teal-600 rounded focus:ring-teal-500">
+                            
+                            <div class="flex-1">
+                                <div class="task-text text-gray-800 font-medium">${task.text}</div>
+                                <div class="flex flex-wrap gap-2 mt-2">
+                                    <span class="px-2 py-1 text-xs rounded-full border ${getPriorityColor(task.priority)}">
+                                        ${task.priority.charAt(0).toUpperCase() + task.priority.slice(1)} Priority
+                                    </span>
+                                    ${dateTimeStr ? `<span class="px-2 py-1 text-xs rounded-full bg-cyan-100 text-cyan-800 border border-cyan-200 ${isTaskOverdue ? 'bg-red-100 text-red-800 border-red-200' : ''}">
+                                        ${isTaskOverdue ? '⚠️ Overdue: ' : '📅 '}${dateTimeStr}
+                                    </span>` : ''}
+                                </div>
+                            </div>
+                            
+                            <div class="flex gap-2">
+                                <button onclick="editTask('${task.id}')" 
+                                        class="px-3 py-1 text-sm bg-cyan-100 text-cyan-700 rounded-lg hover:bg-cyan-200 transition-colors">
+                                    Edit
+                                </button>
+                                <button onclick="deleteTask('${task.id}')" 
+                                        class="px-3 py-1 text-sm bg-red-100 text-red-700 rounded-lg hover:bg-red-200 transition-colors">
+                                    Delete
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            // Add drag and drop functionality
+            addDragAndDrop();
+        }
+
+        function addDragAndDrop() {
+            const taskItems = document.querySelectorAll('.task-item');
+            
+            taskItems.forEach(item => {
+                item.addEventListener('dragstart', (e) => {
+                    e.dataTransfer.setData('text/plain', item.dataset.taskId);
+                    item.style.opacity = '0.5';
+                });
+
+                item.addEventListener('dragend', (e) => {
+                    item.style.opacity = '1';
+                });
+
+                item.addEventListener('dragover', (e) => {
+                    e.preventDefault();
+                    item.classList.add('drag-over');
+                });
+
+                item.addEventListener('dragleave', (e) => {
+                    item.classList.remove('drag-over');
+                });
+
+                item.addEventListener('drop', (e) => {
+                    e.preventDefault();
+                    item.classList.remove('drag-over');
+                    
+                    const draggedId = e.dataTransfer.getData('text/plain');
+                    const targetId = item.dataset.taskId;
+                    
+                    if (draggedId !== targetId) {
+                        reorderTasks(draggedId, targetId);
+                    }
+                });
+            });
+        }
+
+        function reorderTasks(draggedId, targetId) {
+            const draggedIndex = tasks.findIndex(task => task.id === draggedId);
+            const targetIndex = tasks.findIndex(task => task.id === targetId);
+            
+            if (draggedIndex !== -1 && targetIndex !== -1) {
+                const draggedTask = tasks.splice(draggedIndex, 1)[0];
+                tasks.splice(targetIndex, 0, draggedTask);
+                saveTasks();
+                renderTasks();
+            }
+        }
+
+        function filterTasks(filter) {
+            currentFilter = filter;
+            
+            // Update button styles
+            document.querySelectorAll('[id^="filter-"]').forEach(btn => {
+                btn.className = 'px-4 py-2 bg-gray-200 text-gray-700 rounded-lg font-medium hover:bg-gray-300';
+            });
+            document.getElementById(`filter-${filter}`).className = 'px-4 py-2 bg-green-600 text-white rounded-lg font-medium';
+            
+            renderTasks();
+        }
+
+        function sortTasks() {
+            const sortBy = document.getElementById('sortBy').value;
+            
+            tasks.sort((a, b) => {
+                switch (sortBy) {
+                    case 'priority':
+                        const priorityOrder = { high: 3, medium: 2, low: 1 };
+                        return priorityOrder[b.priority] - priorityOrder[a.priority];
+                    case 'date':
+                        if (!a.date && !b.date) return 0;
+                        if (!a.date) return 1;
+                        if (!b.date) return -1;
+                        return new Date(a.date) - new Date(b.date);
+                    case 'alphabetical':
+                        return a.text.localeCompare(b.text);
+                    case 'created':
+                    default:
+                        return new Date(b.created) - new Date(a.created);
+                }
+            });
+            
+            saveTasks();
+            renderTasks();
+        }
+
+        function updateStatistics() {
+            const total = tasks.length;
+            const completed = tasks.filter(task => task.completed).length;
+            const pending = total - completed;
+            
+            document.getElementById('totalTasks').textContent = total;
+            document.getElementById('completedTasks').textContent = completed;
+            document.getElementById('pendingTasks').textContent = pending;
+            
+            // Update sidebar statistics
+            document.getElementById('sidebar-completed').textContent = completed;
+            document.getElementById('sidebar-remaining').textContent = pending;
+            
+            // Update progress bar
+            const progressPercent = total > 0 ? (completed / total) * 100 : 0;
+            document.getElementById('progress-bar').style.width = progressPercent + '%';
+            
+            // Update priority counts
+            const highPriority = tasks.filter(task => task.priority === 'high' && !task.completed).length;
+            const mediumPriority = tasks.filter(task => task.priority === 'medium' && !task.completed).length;
+            const lowPriority = tasks.filter(task => task.priority === 'low' && !task.completed).length;
+            
+            document.getElementById('high-priority-count').textContent = highPriority;
+            document.getElementById('medium-priority-count').textContent = mediumPriority;
+            document.getElementById('low-priority-count').textContent = lowPriority;
+        }
+
+        function handlePhotoUpload(event) {
+            const file = event.target.files[0];
+            if (file) {
+                // Check file size (limit to 5MB)
+                if (file.size > 5 * 1024 * 1024) {
+                    alert('Please select an image smaller than 5MB');
+                    return;
+                }
+
+                // Check file type
+                if (!file.type.startsWith('image/')) {
+                    alert('Please select a valid image file');
+                    return;
+                }
+
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const imageData = e.target.result;
+                    
+                    // Save to localStorage
+                    localStorage.setItem('profilePhoto', imageData);
+                    
+                    // Update avatar display
+                    updateProfileAvatar(imageData);
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        function updateProfileAvatar(imageData) {
+            const avatar = document.getElementById('profileAvatar');
+            if (imageData) {
+                avatar.style.backgroundImage = `url(${imageData})`;
+                avatar.style.backgroundSize = 'cover';
+                avatar.style.backgroundPosition = 'center';
+                avatar.textContent = '';
+            } else {
+                avatar.style.backgroundImage = '';
+                avatar.textContent = 'JD';
+            }
+        }
+
+        function resetProfilePhoto() {
+            if (confirm('Are you sure you want to reset your profile photo to initials?')) {
+                localStorage.removeItem('profilePhoto');
+                updateProfileAvatar(null);
+            }
+        }
+
+        function loadProfilePhoto() {
+            const savedPhoto = localStorage.getItem('profilePhoto');
+            if (savedPhoto) {
+                updateProfileAvatar(savedPhoto);
+            }
+        }
+
+        // Event listeners
+        document.getElementById('taskInput').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                addTask();
+            }
+        });
+
+        // Initialize app
+        renderTasks();
+        updateStatistics();
+        loadProfilePhoto();
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9709393975ff3a36',t:'MTc1NTQzNDI1NC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
